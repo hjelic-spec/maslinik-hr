@@ -22,6 +22,7 @@ export default function GrovesLayout() {
       <Stack.Screen name="traps" options={{ title: 'Nova lovka' }} />
       <Stack.Screen name="trap-count" options={{ title: 'Evidencija ulova' }} />
       <Stack.Screen name="spray-log" options={{ title: 'Tretiranje' }} />
+      <Stack.Screen name="irrigation" options={{ title: 'Navodnjavanje' }} />
     </Stack>
   );
 }
