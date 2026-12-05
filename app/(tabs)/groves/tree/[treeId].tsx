@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Colors, Spacing, FontSize } from '../../../../lib/constants';
@@ -20,6 +20,7 @@ function InfoRow({ label, value }: { label: string; value?: string | number | nu
 
 export default function TreeDetailScreen() {
   const { treeId } = useLocalSearchParams<{ treeId: string }>();
+  const router = useRouter();
   const [tree, setTree] = useState<Tree | null>(null);
   const [photos, setPhotos] = useState<TreePhoto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,7 +151,10 @@ export default function TreeDetailScreen() {
           <Ionicons name="construct" size={22} color={Colors.secondary} />
           <Text style={styles.actionText}>Dodaj rad</Text>
         </Pressable>
-        <Pressable style={styles.actionBtn}>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/groves/tree/phenology', params: { treeId, groveId: tree?.grove_id } })}
+        >
           <Ionicons name="leaf" size={22} color={Colors.primary} />
           <Text style={styles.actionText}>Fenologija</Text>
         </Pressable>
