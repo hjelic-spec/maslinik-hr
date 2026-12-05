@@ -11,7 +11,7 @@ interface ButtonProps {
 
 export function Button({ title, onPress, variant = 'primary', disabled, style }: ButtonProps) {
   const buttonStyles: ViewStyle[] = [styles.base, styles[variant], disabled && styles.disabled, style].filter(Boolean) as ViewStyle[];
-  const textStyles: TextStyle[] = [styles.text, variant === 'outline' && styles.outlineText];
+  const textStyles: TextStyle[] = [styles.text, variant === 'outline' ? styles.outlineText : {}];
 
   return (
     <Pressable style={buttonStyles} onPress={onPress} disabled={disabled}>
