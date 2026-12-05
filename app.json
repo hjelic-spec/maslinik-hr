@@ -26,7 +26,26 @@
     },
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "@rnmapbox/maps",
+        {
+          "RNMapboxMapsDownloadToken": "MAPBOX_DOWNLOAD_TOKEN"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Maslinik koristi vašu lokaciju za prikaz maslinika na karti."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Maslinik pristupa vašim fotografijama za dokumentiranje stabala i radova.",
+          "cameraPermission": "Maslinik koristi kameru za fotografiranje stabala i detekciju bolesti."
+        }
+      ]
     ]
   }
 }

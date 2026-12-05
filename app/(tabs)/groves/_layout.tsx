@@ -1,0 +1,20 @@
+import { Stack } from 'expo-router';
+import { Colors } from '../../../lib/constants';
+
+export default function GrovesLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: Colors.primary },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '600' },
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: 'Maslinici' }} />
+      <Stack.Screen name="new" options={{ title: 'Novi maslinik' }} />
+      <Stack.Screen name="[id]" options={{ title: 'Maslinik' }} />
+      <Stack.Screen name="tree/new" options={{ title: 'Novo stablo' }} />
+      <Stack.Screen name="tree/[treeId]" options={{ title: 'Stablo' }} />
+    </Stack>
+  );
+}
