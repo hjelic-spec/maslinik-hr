@@ -31,7 +31,7 @@ export default function TabLayout() {
           name={tab.name}
           options={{
             title: tab.title,
-            headerShown: tab.name === 'groves' ? false : undefined,
+            headerShown: (tab.name === 'groves' || tab.name === 'work') ? false : undefined,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name={tab.icon} size={size} color={color as string} />
             ),

@@ -147,7 +147,10 @@ export default function TreeDetailScreen() {
           <Ionicons name="medkit" size={22} color={Colors.error} />
           <Text style={styles.actionText}>Dijagnoza</Text>
         </Pressable>
-        <Pressable style={styles.actionBtn}>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/work/new', params: { groveId: tree?.grove_id, treeId } })}
+        >
           <Ionicons name="construct" size={22} color={Colors.secondary} />
           <Text style={styles.actionText}>Dodaj rad</Text>
         </Pressable>
