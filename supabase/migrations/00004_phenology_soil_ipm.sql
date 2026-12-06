@@ -1,6 +1,6 @@
 -- BBCH predlošci za masline
 CREATE TABLE phenology_templates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   variety_group TEXT NOT NULL,
   region TEXT NOT NULL CHECK (region IN ('istra', 'kvarner', 'dalmacija', 'sve')),
   bbch_code TEXT NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE phenology_templates (
 
 -- Zapažanja fenoloških faza
 CREATE TABLE phenology_observations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -34,7 +34,7 @@ CREATE INDEX idx_phenology_obs_date ON phenology_observations(observed_at);
 
 -- Analize tla
 CREATE TABLE soil_analyses (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   sampled_at TIMESTAMPTZ NOT NULL,
@@ -56,7 +56,7 @@ CREATE INDEX idx_soil_analyses_grove ON soil_analyses(grove_id);
 
 -- Analize lista
 CREATE TABLE leaf_analyses (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -79,7 +79,7 @@ CREATE INDEX idx_leaf_analyses_grove ON leaf_analyses(grove_id);
 
 -- Planovi gnojidbe
 CREATE TABLE fertilization_plans (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   season_year INTEGER NOT NULL,
@@ -96,7 +96,7 @@ CREATE TRIGGER trg_fertilization_plans_updated_at
 
 -- Evidencija gnojidbe
 CREATE TABLE fertilization_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -114,7 +114,7 @@ CREATE INDEX idx_fertilization_logs_grove ON fertilization_logs(grove_id);
 
 -- Lovke u masliniku (IPM)
 CREATE TABLE pest_traps (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   trap_type TEXT NOT NULL CHECK (trap_type IN ('mcphail', 'yellow_sticky', 'olipe', 'delta', 'other')),
@@ -130,7 +130,7 @@ CREATE INDEX idx_pest_traps_grove ON pest_traps(grove_id);
 
 -- Evidencija ulova
 CREATE TABLE trap_counts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   trap_id UUID NOT NULL REFERENCES pest_traps(id) ON DELETE CASCADE,
   counted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -145,7 +145,7 @@ CREATE INDEX idx_trap_counts_date ON trap_counts(counted_at);
 
 -- Pragovi štetnosti
 CREATE TABLE pest_thresholds (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   pest_species TEXT NOT NULL,
   trap_type TEXT NOT NULL,
   bbch_phase_start TEXT,
@@ -159,7 +159,7 @@ CREATE TABLE pest_thresholds (
 
 -- Registar sredstava za zaštitu bilja
 CREATE TABLE plant_protection_products (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   active_substance TEXT NOT NULL,
   registration_number TEXT,
@@ -173,7 +173,7 @@ CREATE TABLE plant_protection_products (
 
 -- Evidencija tretiranja
 CREATE TABLE spray_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,

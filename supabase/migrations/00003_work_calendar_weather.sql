@@ -1,6 +1,6 @@
 -- Katalog vrsta radova
 CREATE TABLE work_types (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('rezidba', 'zastita', 'gnojidba', 'berba', 'navodnjavanje', 'odrzavanje', 'ostalo')),
   description TEXT,
@@ -11,7 +11,7 @@ CREATE TABLE work_types (
 
 -- Evidencija obavljenih radova
 CREATE TABLE work_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -36,7 +36,7 @@ CREATE TRIGGER trg_work_logs_updated_at
 
 -- Predlošci godišnjih kalendara
 CREATE TABLE calendar_templates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   region TEXT NOT NULL CHECK (region IN ('istra', 'kvarner', 'dalmacija', 'sve')),
   variety_group TEXT,
@@ -47,7 +47,7 @@ CREATE TABLE calendar_templates (
 
 -- Planirani radovi iz kalendara
 CREATE TABLE work_calendar (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   template_id UUID REFERENCES calendar_templates(id) ON DELETE CASCADE,
   organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
   work_type_id UUID NOT NULL REFERENCES work_types(id),
@@ -69,7 +69,7 @@ CREATE INDEX idx_work_calendar_org ON work_calendar(organization_id);
 
 -- Vremenske postaje
 CREATE TABLE weather_stations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   dhmz_id TEXT,
   location GEOMETRY(Point, 4326) NOT NULL,
@@ -81,7 +81,7 @@ CREATE INDEX idx_weather_stations_location ON weather_stations USING GIST(locati
 
 -- Vremenski podaci
 CREATE TABLE weather_data (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   grove_id UUID REFERENCES groves(id) ON DELETE CASCADE,
   station_id UUID REFERENCES weather_stations(id),
   recorded_at TIMESTAMPTZ NOT NULL,
@@ -108,7 +108,7 @@ CREATE UNIQUE INDEX idx_weather_data_unique ON weather_data(grove_id, recorded_a
 
 -- Vremenska upozorenja
 CREATE TABLE weather_alerts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   alert_type TEXT NOT NULL CHECK (alert_type IN ('frost', 'ice', 'heat', 'heavy_rain', 'drought', 'wind', 'hail')),
   severity TEXT NOT NULL DEFAULT 'warning' CHECK (severity IN ('info', 'warning', 'danger')),

@@ -1,6 +1,6 @@
 -- Kategorije baze znanja
 CREATE TABLE knowledge_categories (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
   parent_id UUID REFERENCES knowledge_categories(id),
@@ -10,7 +10,7 @@ CREATE TABLE knowledge_categories (
 
 -- Izvori znanja
 CREATE TABLE knowledge_sources (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   url TEXT,
   source_type TEXT NOT NULL CHECK (source_type IN ('faculty', 'agency', 'ministry', 'journal', 'advisory', 'other')),
@@ -19,7 +19,7 @@ CREATE TABLE knowledge_sources (
 
 -- Članci baze znanja
 CREATE TABLE knowledge_articles (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   summary TEXT,
@@ -41,7 +41,7 @@ CREATE TRIGGER trg_knowledge_articles_updated_at
 
 -- Praćeni feedovi/stranice
 CREATE TABLE monitored_feeds (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   source_id UUID REFERENCES knowledge_sources(id),
   url TEXT NOT NULL,
   feed_type TEXT NOT NULL DEFAULT 'rss' CHECK (feed_type IN ('rss', 'atom', 'web_scrape')),
@@ -54,7 +54,7 @@ CREATE TABLE monitored_feeds (
 
 -- Obavijesti iz praćenih izvora
 CREATE TABLE source_alerts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   feed_id UUID REFERENCES monitored_feeds(id) ON DELETE SET NULL,
   source_id UUID REFERENCES knowledge_sources(id),
   title TEXT NOT NULL,
@@ -71,7 +71,7 @@ CREATE INDEX idx_source_alerts_date ON source_alerts(published_at);
 
 -- ARKOD parcele
 CREATE TABLE arkod_parcels (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   arkod_id TEXT NOT NULL,
@@ -91,7 +91,7 @@ CREATE TRIGGER trg_arkod_parcels_updated_at
 
 -- Upisnik maslinika (NN 103/24)
 CREATE TABLE olive_register (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   reporting_year INTEGER NOT NULL,
@@ -114,7 +114,7 @@ CREATE TRIGGER trg_olive_register_updated_at
 
 -- Certifikati
 CREATE TABLE certifications (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   cert_type TEXT NOT NULL CHECK (cert_type IN ('organic', 'pdo', 'pgi', 'globalgap', 'iso', 'other')),
   cert_name TEXT NOT NULL,
@@ -135,7 +135,7 @@ CREATE TRIGGER trg_certifications_updated_at
 
 -- Evidencija usklađenosti
 CREATE TABLE compliance_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   certification_id UUID REFERENCES certifications(id) ON DELETE SET NULL,
   inspection_date TIMESTAMPTZ NOT NULL,
@@ -151,7 +151,7 @@ CREATE INDEX idx_compliance_logs_org ON compliance_logs(organization_id);
 
 -- Troškovi
 CREATE TABLE expenses (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -170,7 +170,7 @@ CREATE INDEX idx_expenses_date ON expenses(expense_date);
 
 -- Generirani izvještaji
 CREATE TABLE reports (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   created_by UUID REFERENCES auth.users(id),
   report_type TEXT NOT NULL CHECK (report_type IN ('harvest', 'costs', 'health', 'work', 'annual', 'olive_register', 'custom')),

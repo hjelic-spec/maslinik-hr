@@ -64,7 +64,7 @@ DECLARE
   tbl TEXT;
   tbls TEXT[] := ARRAY[
     'groves', 'trees', 'tree_photos', 'tree_growth_series', 'tree_observations',
-    'disease_detections', 'work_logs', 'work_calendar', 'weather_data', 'weather_alerts',
+    'disease_detections', 'work_logs', 'work_calendar',
     'phenology_observations', 'soil_analyses', 'leaf_analyses', 'fertilization_plans',
     'fertilization_logs', 'pest_traps', 'trap_counts', 'spray_logs',
     'harvests', 'oil_pressings', 'oil_lots', 'oil_quality',
@@ -93,6 +93,25 @@ BEGIN
     );
   END LOOP;
 END $$;
+
+-- Weather tablice: RLS preko grove_id → groves.organization_id
+CREATE POLICY weather_data_select ON weather_data FOR SELECT
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_data_insert ON weather_data FOR INSERT
+  WITH CHECK (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_data_update ON weather_data FOR UPDATE
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_data_delete ON weather_data FOR DELETE
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+
+CREATE POLICY weather_alerts_select ON weather_alerts FOR SELECT
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_alerts_insert ON weather_alerts FOR INSERT
+  WITH CHECK (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_alerts_update ON weather_alerts FOR UPDATE
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
+CREATE POLICY weather_alerts_delete ON weather_alerts FOR DELETE
+  USING (grove_id IN (SELECT id FROM groves WHERE organization_id IN (SELECT user_organization_ids())));
 
 -- Javne tablice (bez organization_id) — čitanje za sve autenticirane korisnike
 ALTER TABLE work_types ENABLE ROW LEVEL SECURITY;

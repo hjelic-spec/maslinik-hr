@@ -1,6 +1,6 @@
 -- Evidencija berbi
 CREATE TABLE harvests (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID REFERENCES groves(id) ON DELETE SET NULL,
   tree_id UUID REFERENCES trees(id) ON DELETE SET NULL,
@@ -20,7 +20,7 @@ CREATE INDEX idx_harvests_date ON harvests(harvested_at);
 
 -- Evidencija prerade u uljari
 CREATE TABLE oil_pressings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   mill_name TEXT NOT NULL,
   pressed_at TIMESTAMPTZ NOT NULL,
@@ -36,7 +36,7 @@ CREATE INDEX idx_oil_pressings_org ON oil_pressings(organization_id);
 
 -- Lotovi ulja — sljedivost
 CREATE TABLE oil_lots (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   lot_number TEXT NOT NULL,
   pressing_id UUID REFERENCES oil_pressings(id),
@@ -59,7 +59,7 @@ CREATE TRIGGER trg_oil_lots_updated_at
 
 -- Kvaliteta ulja
 CREATE TABLE oil_quality (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   lot_id UUID NOT NULL REFERENCES oil_lots(id) ON DELETE CASCADE,
   analyzed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -83,7 +83,7 @@ CREATE INDEX idx_oil_quality_lot ON oil_quality(lot_id);
 
 -- Sustavi navodnjavanja
 CREATE TABLE irrigation_systems (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   system_type TEXT NOT NULL CHECK (system_type IN ('drip', 'micro_sprinkler', 'manual', 'flood', 'other')),
@@ -103,7 +103,7 @@ CREATE TRIGGER trg_irrigation_systems_updated_at
 
 -- Evidencija navodnjavanja
 CREATE TABLE irrigation_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   system_id UUID REFERENCES irrigation_systems(id) ON DELETE SET NULL,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
@@ -121,7 +121,7 @@ CREATE INDEX idx_irrigation_logs_date ON irrigation_logs(irrigated_at);
 
 -- Rasporedi navodnjavanja
 CREATE TABLE irrigation_schedules (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   system_id UUID REFERENCES irrigation_systems(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
@@ -140,7 +140,7 @@ CREATE TRIGGER trg_irrigation_schedules_updated_at
 
 -- Evidencija održavanja tla
 CREATE TABLE ground_maintenance_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   maintenance_type TEXT NOT NULL CHECK (maintenance_type IN ('mowing', 'mulching', 'herbicide', 'manual_clearing', 'mechanical_tilling', 'brush_clearing', 'firebreak')),
@@ -156,7 +156,7 @@ CREATE INDEX idx_ground_maintenance_grove ON ground_maintenance_logs(grove_id);
 
 -- Pokrovne kulture
 CREATE TABLE cover_crops (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   crop_type TEXT NOT NULL CHECK (crop_type IN ('clover', 'vetch', 'rye', 'grass_mix', 'spontaneous', 'other')),
@@ -171,7 +171,7 @@ CREATE INDEX idx_cover_crops_grove ON cover_crops(grove_id);
 
 -- Protupožarni pojasevi
 CREATE TABLE fire_prevention (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   cleared_at TIMESTAMPTZ NOT NULL DEFAULT now(),

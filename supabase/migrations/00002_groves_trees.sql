@@ -1,6 +1,6 @@
 -- Maslinici
 CREATE TABLE groves (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   location GEOMETRY(Polygon, 4326),
@@ -21,7 +21,7 @@ CREATE TRIGGER trg_groves_updated_at
 
 -- Stabla
 CREATE TABLE trees (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   grove_id UUID NOT NULL REFERENCES groves(id) ON DELETE CASCADE,
   location GEOMETRY(Point, 4326) NOT NULL,
@@ -47,7 +47,7 @@ CREATE TRIGGER trg_trees_updated_at
 
 -- Fotografije stabala
 CREATE TABLE tree_photos (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   tree_id UUID NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
   storage_path TEXT NOT NULL,
@@ -61,7 +61,7 @@ CREATE INDEX idx_tree_photos_tree ON tree_photos(tree_id);
 
 -- Time-lapse serije za praćenje rasta
 CREATE TABLE tree_growth_series (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   tree_id UUID NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -77,7 +77,7 @@ CREATE INDEX idx_growth_series_tree ON tree_growth_series(tree_id);
 
 -- Zapažanja na terenu
 CREATE TABLE tree_observations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   tree_id UUID NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
   observed_by UUID REFERENCES auth.users(id),
@@ -93,7 +93,7 @@ CREATE INDEX idx_tree_observations_tree ON tree_observations(tree_id);
 
 -- AI detekcije bolesti
 CREATE TABLE disease_detections (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   tree_id UUID NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
   photo_id UUID REFERENCES tree_photos(id),
