@@ -31,7 +31,13 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+
+# EAS / Google Play
+google-services.json
+google-services-*.json
 
 # typescript
 *.tsbuildinfo

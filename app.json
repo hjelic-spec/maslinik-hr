@@ -3,16 +3,33 @@
     "name": "Maslinik",
     "slug": "maslinik-hr",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "maslinik",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2D5016"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "hr.maslinik.app"
     },
     "android": {
       "package": "hr.maslinik.app",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_NETWORK_STATE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#2D5016",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,7 +39,21 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "name": "Maslinik.hr",
+      "shortName": "Maslinik",
+      "description": "Upravljanje maslinikom — stabla, radovi, berba, kvaliteta ulja",
+      "lang": "hr",
+      "themeColor": "#2D5016",
+      "backgroundColor": "#F5F5F0"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/maslinik-hr"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "EXPO_PROJECT_ID"
+      }
     },
     "plugins": [
       "expo-router",
@@ -45,7 +76,8 @@
           "photosPermission": "Maslinik pristupa vašim fotografijama za dokumentiranje stabala i radova.",
           "cameraPermission": "Maslinik koristi kameru za fotografiranje stabala i detekciju bolesti."
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }
