@@ -31,19 +31,49 @@ export const useAuthStore = create<AuthState>((set) => ({
   signIn: async (email, password) => {
     set({ loading: true });
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) {
+      // Ako korisnik nema organizaciju, kreiraj je
+      const { data: orgs } = await supabase
+        .from('organization_members')
+        .select('id')
+        .limit(1);
+      if (!orgs || orgs.length === 0) {
+        const { data: { user } } = await supabase.auth.getUser();
+        const name = user?.user_metadata?.full_name;
+        const orgName = name ? `${name} OPG` : 'Moj OPG';
+        await supabase.rpc('create_user_organization', {
+          org_name: orgName,
+          org_type: 'opg',
+        });
+      }
+    }
     set({ loading: false });
     return { error: error?.message ?? null };
   },
 
   signUp: async (email, password, fullName) => {
     set({ loading: true });
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName } },
     });
+    if (error) {
+      set({ loading: false });
+      return { error: error.message };
+    }
+
+    // Auto-kreiraj organizaciju za novog korisnika
+    if (data.session) {
+      const orgName = fullName ? `${fullName} OPG` : 'Moj OPG';
+      await supabase.rpc('create_user_organization', {
+        org_name: orgName,
+        org_type: 'opg',
+      });
+    }
+
     set({ loading: false });
-    return { error: error?.message ?? null };
+    return { error: null };
   },
 
   signOut: async () => {

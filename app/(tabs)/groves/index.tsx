@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize } from '../../../lib/constants';
 import { useGroveStore } from '../../../stores/grove';
+import { getUserOrganizationId } from '../../../lib/api';
 import type { Grove } from '../../../lib/types';
 
 function GroveCard({ grove }: { grove: Grove }) {
@@ -32,8 +34,14 @@ function GroveCard({ grove }: { grove: Grove }) {
 }
 
 export default function GrovesScreen() {
-  const { groves, loading } = useGroveStore();
+  const { groves, loading, loadGroves } = useGroveStore();
   const router = useRouter();
+
+  useEffect(() => {
+    getUserOrganizationId().then((orgId) => {
+      if (orgId) loadGroves(orgId);
+    });
+  }, []);
 
   if (loading) {
     return (

@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert, Platfo
 import { useRouter } from 'expo-router';
 import { Colors, Spacing, FontSize } from '../../../lib/constants';
 import { useGroveStore } from '../../../stores/grove';
+import { getUserOrganizationId } from '../../../lib/api';
 
 const SOIL_TYPES = [
   { label: 'Pjeskovito', value: 'sandy' },
@@ -32,7 +33,16 @@ export default function NewGroveScreen() {
 
     setSaving(true);
     try {
+      const orgId = await getUserOrganizationId();
+      if (!orgId) {
+        const msg = 'Nema organizacije — prijavite se ponovo';
+        if (Platform.OS === 'web') alert(msg);
+        else Alert.alert('Greška', msg);
+        setSaving(false);
+        return;
+      }
       await addGrove({
+        organization_id: orgId,
         name: name.trim(),
         notes: notes.trim() || undefined,
         altitude_m: altitude ? parseFloat(altitude) : undefined,

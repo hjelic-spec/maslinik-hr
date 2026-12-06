@@ -1,6 +1,15 @@
 import { supabase } from './supabase';
 import type { Grove, Tree, TreePhoto } from './types';
 
+export async function getUserOrganizationId(): Promise<string | null> {
+  const { data } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .limit(1)
+    .single();
+  return data?.organization_id ?? null;
+}
+
 export async function fetchGroves(organizationId: string) {
   const { data, error } = await supabase
     .from('groves')
