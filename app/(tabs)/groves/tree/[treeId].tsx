@@ -143,23 +143,43 @@ export default function TreeDetailScreen() {
       </View>
 
       <View style={styles.actionRow}>
-        <Pressable style={styles.actionBtn}>
-          <Ionicons name="medkit" size={22} color={Colors.error} />
-          <Text style={styles.actionText}>Dijagnoza</Text>
-        </Pressable>
-        <Pressable
-          style={styles.actionBtn}
-          onPress={() => router.push({ pathname: '/(tabs)/work/new', params: { groveId: tree?.grove_id, treeId } })}
-        >
-          <Ionicons name="construct" size={22} color={Colors.secondary} />
-          <Text style={styles.actionText}>Dodaj rad</Text>
-        </Pressable>
         <Pressable
           style={styles.actionBtn}
           onPress={() => router.push({ pathname: '/(tabs)/groves/tree/phenology', params: { treeId, groveId: tree?.grove_id } })}
         >
           <Ionicons name="leaf" size={22} color={Colors.primary} />
           <Text style={styles.actionText}>Fenologija</Text>
+        </Pressable>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/groves/tree/observation', params: { treeId } })}
+        >
+          <Ionicons name="eye" size={22} color={Colors.info} />
+          <Text style={styles.actionText}>Zapažanje</Text>
+        </Pressable>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/groves/tree/disease', params: { treeId } })}
+        >
+          <Ionicons name="bug" size={22} color={Colors.error} />
+          <Text style={styles.actionText}>Bolesti</Text>
+        </Pressable>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/groves/tree/growth', params: { treeId } })}
+        >
+          <Ionicons name="trending-up" size={22} color={Colors.success} />
+          <Text style={styles.actionText}>Rast</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.actionRow}>
+        <Pressable
+          style={styles.actionBtn}
+          onPress={() => router.push({ pathname: '/(tabs)/work/new', params: { groveId: tree?.grove_id, treeId } })}
+        >
+          <Ionicons name="construct" size={22} color={Colors.secondary} />
+          <Text style={styles.actionText}>Dodaj rad</Text>
         </Pressable>
       </View>
     </ScrollView>

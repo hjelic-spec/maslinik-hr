@@ -26,6 +26,9 @@ export default function GrovesLayout() {
       <Stack.Screen name="harvest" options={{ title: 'Evidencija berbe' }} />
       <Stack.Screen name="oil-pressing" options={{ title: 'Prerada u uljari' }} />
       <Stack.Screen name="oil-quality" options={{ title: 'Kvaliteta ulja' }} />
+      <Stack.Screen name="tree/observation" options={{ title: 'Zapažanje' }} />
+      <Stack.Screen name="tree/disease" options={{ title: 'Detekcija bolesti' }} />
+      <Stack.Screen name="tree/growth" options={{ title: 'Praćenje rasta' }} />
     </Stack>
   );
 }
