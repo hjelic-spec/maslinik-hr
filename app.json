@@ -61,7 +61,7 @@
       [
         "@rnmapbox/maps",
         {
-          "RNMapboxMapsDownloadToken": "MAPBOX_DOWNLOAD_TOKEN"
+          "RNMapboxMapsDownloadToken": "sk_placeholder_set_in_eas_secrets"
         }
       ],
       [

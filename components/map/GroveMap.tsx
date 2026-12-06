@@ -7,6 +7,10 @@ import { HEALTH_STATUS_COLORS } from '../../lib/types';
 let MapboxGL: any = null;
 if (Platform.OS !== 'web') {
   MapboxGL = require('@rnmapbox/maps').default;
+  const mapboxToken = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
+  if (mapboxToken) {
+    MapboxGL.setAccessToken(mapboxToken);
+  }
 }
 
 interface GroveMapProps {
