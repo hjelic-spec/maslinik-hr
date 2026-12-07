@@ -6,6 +6,7 @@ import { Colors, Spacing, FontSize } from '../../../lib/constants';
 import { useKnowledgeStore } from '../../../stores/knowledge';
 import { useAuthStore } from '../../../stores/auth';
 import { getCertTypeLabel, getCertStatusLabel, getCertStatusColor } from '../../../lib/api-knowledge';
+import { AuthGuard } from '../../../components/AuthGuard';
 
 const CERT_TYPES = [
   { key: 'organic', label: 'Ekološki', icon: 'leaf' },
@@ -14,7 +15,7 @@ const CERT_TYPES = [
   { key: 'globalgap', label: 'GlobalGAP', icon: 'globe' },
 ] as const;
 
-export default function RegulationScreen() {
+function RegulationContent() {
   const { certifications, oliveRegister, loadCertifications, addCertification, loadOliveRegister, addOliveRegister } = useKnowledgeStore();
   const { user } = useAuthStore();
 
@@ -325,3 +326,11 @@ const styles = StyleSheet.create({
   regStatLabel: { fontSize: FontSize.xs, color: Colors.textSecondary },
   regSubmitted: { fontSize: FontSize.xs, color: Colors.success, marginTop: Spacing.xs },
 });
+
+export default function RegulationScreen() {
+  return (
+    <AuthGuard>
+      <RegulationContent />
+    </AuthGuard>
+  );
+}

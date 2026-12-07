@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import { Colors } from '../../../lib/constants';
+import { AuthGuard } from '../../../components/AuthGuard';
 
 export default function GrovesLayout() {
   return (
+    <AuthGuard>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: Colors.primary },
@@ -30,5 +32,6 @@ export default function GrovesLayout() {
       <Stack.Screen name="tree/disease" options={{ title: 'Detekcija bolesti' }} />
       <Stack.Screen name="tree/growth" options={{ title: 'Praćenje rasta' }} />
     </Stack>
+    </AuthGuard>
   );
 }

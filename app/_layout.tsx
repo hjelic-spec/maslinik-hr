@@ -20,9 +20,7 @@ export default function RootLayout() {
 
     const inAuthGroup = segments[0] === '(auth)';
 
-    if (!session && !inAuthGroup) {
-      router.replace('/(auth)/login');
-    } else if (session && inAuthGroup) {
+    if (session && inAuthGroup) {
       router.replace('/(tabs)/dashboard');
     }
   }, [session, initialized, segments]);
