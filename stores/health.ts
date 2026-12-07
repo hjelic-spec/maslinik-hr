@@ -1,15 +1,17 @@
 import { create } from 'zustand';
-import type { TreeObservation, DiseaseDetection, TreeGrowthSeries } from '../lib/api-health';
+import type { TreeObservation, DiseaseDetection, TreeGrowthSeries, TreePhoto } from '../lib/api-health';
 import {
   fetchTreeObservations, createTreeObservation,
   fetchDiseaseDetections, createDiseaseDetection,
   fetchGrowthSeries, createGrowthSeries,
+  fetchTreePhotos, createTreePhoto,
 } from '../lib/api-health';
 
 interface HealthStore {
   observations: TreeObservation[];
   detections: DiseaseDetection[];
   growthSeries: TreeGrowthSeries[];
+  photos: TreePhoto[];
   loading: boolean;
   error: string | null;
 
@@ -21,12 +23,16 @@ interface HealthStore {
 
   loadGrowthSeries: (treeId: string) => Promise<void>;
   addGrowthSeries: (series: Partial<TreeGrowthSeries>) => Promise<TreeGrowthSeries>;
+
+  loadPhotos: (treeId: string, photoType?: string) => Promise<void>;
+  addPhoto: (photo: Partial<TreePhoto>) => Promise<TreePhoto>;
 }
 
 export const useHealthStore = create<HealthStore>((set) => ({
   observations: [],
   detections: [],
   growthSeries: [],
+  photos: [],
   loading: false,
   error: null,
 
@@ -73,6 +79,21 @@ export const useHealthStore = create<HealthStore>((set) => ({
   addGrowthSeries: async (series) => {
     const result = await createGrowthSeries(series);
     set((s) => ({ growthSeries: [result, ...s.growthSeries] }));
+    return result;
+  },
+
+  loadPhotos: async (treeId, photoType) => {
+    try {
+      const data = await fetchTreePhotos(treeId, photoType);
+      set({ photos: data });
+    } catch (e: any) {
+      set({ error: e.message });
+    }
+  },
+
+  addPhoto: async (photo) => {
+    const result = await createTreePhoto(photo);
+    set((s) => ({ photos: [result, ...s.photos] }));
     return result;
   },
 }));

@@ -16,6 +16,17 @@ interface ParsedRow {
   notes?: string;
 }
 
+type FileFormat = 'csv' | 'geojson' | 'kml';
+
+function detectFormat(name: string, text: string): FileFormat {
+  const ext = name.split('.').pop()?.toLowerCase();
+  if (ext === 'geojson' || ext === 'json') return 'geojson';
+  if (ext === 'kml' || ext === 'kmz') return 'kml';
+  if (text.trim().startsWith('{') || text.trim().startsWith('[')) return 'geojson';
+  if (text.trim().startsWith('<?xml') || text.trim().startsWith('<kml')) return 'kml';
+  return 'csv';
+}
+
 function parseCSV(text: string): ParsedRow[] {
   const lines = text.trim().split('\n');
   if (lines.length < 2) return [];
@@ -50,19 +61,133 @@ function parseCSV(text: string): ParsedRow[] {
   }).filter((r) => r.name.trim().length > 0);
 }
 
+function getCentroid(coords: number[][]): { lat: number; lng: number } | null {
+  if (!coords || coords.length === 0) return null;
+  let latSum = 0, lngSum = 0;
+  for (const c of coords) {
+    lngSum += c[0];
+    latSum += c[1];
+  }
+  return { lat: latSum / coords.length, lng: lngSum / coords.length };
+}
+
+function parseGeoJSON(text: string): ParsedRow[] {
+  try {
+    const geo = JSON.parse(text);
+    const features = geo.type === 'FeatureCollection' ? geo.features :
+      geo.type === 'Feature' ? [geo] : [];
+
+    return features.map((f: any, i: number) => {
+      const props = f.properties || {};
+      const geom = f.geometry;
+
+      let lat: number | undefined;
+      let lng: number | undefined;
+
+      if (geom?.type === 'Point') {
+        lng = geom.coordinates[0];
+        lat = geom.coordinates[1];
+      } else if (geom?.type === 'Polygon') {
+        const c = getCentroid(geom.coordinates[0]);
+        if (c) { lat = c.lat; lng = c.lng; }
+      } else if (geom?.type === 'MultiPolygon') {
+        const c = getCentroid(geom.coordinates[0][0]);
+        if (c) { lat = c.lat; lng = c.lng; }
+      }
+
+      const name = props.name || props.Name || props.naziv || props.NAME || `Objekt ${i + 1}`;
+
+      return {
+        name,
+        latitude: lat,
+        longitude: lng,
+        altitude_m: props.altitude || props.elevation || props.altitude_m || undefined,
+        area_ha: props.area_ha || props.area || props.površina || undefined,
+        soil_type: props.soil_type || props.tlo || undefined,
+        notes: props.description || props.notes || props.bilješke || undefined,
+      };
+    }).filter((r: ParsedRow) => r.name.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function parseKML(text: string): ParsedRow[] {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'text/xml');
+    const placemarks = doc.querySelectorAll('Placemark');
+    const rows: ParsedRow[] = [];
+
+    placemarks.forEach((pm, i) => {
+      const name = pm.querySelector('name')?.textContent?.trim() || `Objekt ${i + 1}`;
+      const desc = pm.querySelector('description')?.textContent?.trim();
+
+      let lat: number | undefined;
+      let lng: number | undefined;
+
+      const point = pm.querySelector('Point coordinates');
+      if (point) {
+        const parts = point.textContent?.trim().split(',');
+        if (parts && parts.length >= 2) {
+          lng = parseFloat(parts[0]);
+          lat = parseFloat(parts[1]);
+        }
+      }
+
+      if (!lat || !lng) {
+        const poly = pm.querySelector('Polygon outerBoundaryIs LinearRing coordinates');
+        if (poly) {
+          const coordText = poly.textContent?.trim() || '';
+          const coords = coordText.split(/\s+/).map((c) => {
+            const p = c.split(',');
+            return [parseFloat(p[0]), parseFloat(p[1])];
+          }).filter((c) => !isNaN(c[0]) && !isNaN(c[1]));
+          const centroid = getCentroid(coords);
+          if (centroid) { lat = centroid.lat; lng = centroid.lng; }
+        }
+      }
+
+      rows.push({
+        name,
+        latitude: lat && !isNaN(lat) ? lat : undefined,
+        longitude: lng && !isNaN(lng) ? lng : undefined,
+        notes: desc || undefined,
+      });
+    });
+
+    return rows.filter((r) => r.name.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function parseFile(text: string, fileName: string): { rows: ParsedRow[]; format: FileFormat } {
+  const format = detectFormat(fileName, text);
+  let rows: ParsedRow[];
+  switch (format) {
+    case 'geojson': rows = parseGeoJSON(text); break;
+    case 'kml': rows = parseKML(text); break;
+    default: rows = parseCSV(text); break;
+  }
+  return { rows, format };
+}
+
 export default function ImportScreen() {
   const router = useRouter();
   const { addGrove } = useGroveStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const [fileName, setFileName] = useState('');
+  const [fileFormat, setFileFormat] = useState<FileFormat>('csv');
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState<{ success: number; failed: number } | null>(null);
 
   const handleFile = (text: string, name: string) => {
     setFileName(name);
-    const parsed = parseCSV(text);
+    const { rows: parsed, format } = parseFile(text, name);
     setRows(parsed);
+    setFileFormat(format);
     setResult(null);
   };
 
@@ -70,7 +195,7 @@ export default function ImportScreen() {
     if (Platform.OS !== 'web') return;
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.csv,.txt';
+    input.accept = '.csv,.txt,.geojson,.json,.kml';
     input.onchange = (e: any) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -122,28 +247,45 @@ export default function ImportScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Import maslinika iz datoteke</Text>
       <Text style={styles.subtitle}>
-        Učitajte CSV datoteku s popisom maslinika. Podržane kolone: naziv, latitude, longitude, nadmorska visina, površina (ha), tip tla, bilješke.
+        Učitajte datoteku s popisom maslinika. Podržani formati: CSV, GeoJSON i KML.
       </Text>
 
       <View style={styles.uploadArea}>
         <Pressable style={styles.uploadBtn} onPress={handleWebUpload}>
           <Ionicons name="cloud-upload-outline" size={32} color={Colors.primary} />
           <Text style={styles.uploadText}>
-            {fileName || 'Odaberite CSV datoteku'}
+            {fileName ? `${fileName} (${fileFormat.toUpperCase()})` : 'Odaberite datoteku'}
           </Text>
-          <Text style={styles.uploadHint}>Podržani formati: .csv, .txt (UTF-8)</Text>
+          <Text style={styles.uploadHint}>Podržani formati: CSV, GeoJSON, KML</Text>
         </Pressable>
       </View>
 
       <View style={styles.templateSection}>
-        <Text style={styles.templateTitle}>Primjer CSV formata:</Text>
+        <Text style={styles.templateTitle}>Primjer CSV:</Text>
         <View style={styles.codeBlock}>
           <Text style={styles.codeText}>
-            naziv;latitude;longitude;nadmorska_visina;površina_ha;tlo;bilješke{'\n'}
-            Maslinik Vrsar;45.1234;13.5678;120;2.5;ilovasto;Južna padina{'\n'}
-            Maslinik Rovinj;45.0789;13.6234;80;1.8;pjeskovito;Blizu mora
+            naziv;latitude;longitude;nadmorska_visina;površina_ha{'\n'}
+            Maslinik Vrsar;45.1234;13.5678;120;2.5{'\n'}
+            Maslinik Rovinj;45.0789;13.6234;80;1.8
           </Text>
         </View>
+
+        <Text style={[styles.templateTitle, { marginTop: 16 }]}>Primjer GeoJSON:</Text>
+        <View style={styles.codeBlock}>
+          <Text style={styles.codeText}>
+            {'{ "type": "FeatureCollection", "features": ['}{'\n'}
+            {'  { "type": "Feature",'}{'\n'}
+            {'    "properties": { "name": "Maslinik Vrsar" },'}{'\n'}
+            {'    "geometry": { "type": "Point",'}{'\n'}
+            {'      "coordinates": [13.5678, 45.1234] }}'}{'\n'}
+            {'] }'}
+          </Text>
+        </View>
+
+        <Text style={[styles.templateTitle, { marginTop: 16 }]}>KML:</Text>
+        <Text style={styles.uploadHint}>
+          Izvezite iz Google Earth, QGIS ili drugog GIS alata. Podržani su Point i Polygon geometrije.
+        </Text>
       </View>
 
       {rows.length > 0 && (

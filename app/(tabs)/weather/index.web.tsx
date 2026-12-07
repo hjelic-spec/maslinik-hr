@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize } from '../../../lib/constants';
@@ -91,7 +91,7 @@ const chartStyles = StyleSheet.create({
 });
 
 export default function WebWeatherScreen() {
-  const { current, daily, loading, loadWeather } = useWeatherStore();
+  const { current, daily, loading, loadWeather, syncing, syncGroveWeather, storedData, loadStoredData } = useWeatherStore();
   const { groves, loadGroves } = useGroveStore();
   const { session } = useAuthStore();
   const [loaded, setLoaded] = useState(false);
@@ -101,6 +101,7 @@ export default function WebWeatherScreen() {
   const [history, setHistory] = useState<HistoricalDay[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
+  const [syncResult, setSyncResult] = useState<string | null>(null);
 
   useEffect(() => {
     if (session) {
@@ -161,7 +162,34 @@ export default function WebWeatherScreen() {
       setLng(coords.coordinates[0]);
     }
     setSelectedGrove(groveId);
+    setSyncResult(null);
   };
+
+  const handleSync = useCallback(async () => {
+    if (!selectedGrove) return;
+    setSyncResult(null);
+    const result = await syncGroveWeather(selectedGrove, lat, lng);
+    if (result.synced > 0) {
+      setSyncResult(`Sinkronizirano ${result.synced} dana`);
+      const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
+      const end = new Date().toISOString().split('T')[0];
+      const start = new Date();
+      start.setDate(start.getDate() - days);
+      loadStoredData(selectedGrove, start.toISOString().split('T')[0], end);
+    } else {
+      setSyncResult('Podaci su ažurni');
+    }
+  }, [selectedGrove, lat, lng, period, syncGroveWeather, loadStoredData]);
+
+  useEffect(() => {
+    if (selectedGrove && session) {
+      const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
+      const end = new Date().toISOString().split('T')[0];
+      const start = new Date();
+      start.setDate(start.getDate() - days);
+      loadStoredData(selectedGrove, start.toISOString().split('T')[0], end);
+    }
+  }, [selectedGrove, session, period]);
 
   if (!loaded && loading) {
     return (
@@ -314,8 +342,31 @@ export default function WebWeatherScreen() {
               </Text>
             </Pressable>
           ))}
+          {selectedGrove && (
+            <Pressable
+              style={[styles.syncButton, syncing && styles.syncButtonDisabled]}
+              onPress={handleSync}
+              disabled={syncing}
+            >
+              <Ionicons name={syncing ? 'sync' : 'cloud-download-outline'} size={16} color="#fff" />
+              <Text style={styles.syncButtonText}>
+                {syncing ? 'Sinkronizacija...' : 'Spremi u bazu'}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
+      {syncResult && (
+        <View style={styles.syncResultBanner}>
+          <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
+          <Text style={styles.syncResultText}>{syncResult}</Text>
+        </View>
+      )}
+      {storedData.length > 0 && (
+        <Text style={styles.storedDataInfo}>
+          {storedData.length} dana spremljeno u bazu za analizu
+        </Text>
+      )}
 
       {historyLoading ? (
         <ActivityIndicator color={Colors.primary} style={{ marginVertical: 32 }} />
@@ -454,11 +505,25 @@ const styles = StyleSheet.create({
   frostText: { fontSize: 10, fontWeight: '700', color: '#FFF' },
 
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, marginTop: 8 },
-  periodTabs: { flexDirection: 'row', gap: 4 },
+  periodTabs: { flexDirection: 'row', gap: 4, alignItems: 'center', flexWrap: 'wrap' },
   periodTab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: '#F0F0F0' },
   periodTabActive: { backgroundColor: Colors.primary },
   periodTabText: { fontSize: 13, color: Colors.textSecondary },
   periodTabTextActive: { color: '#FFF', fontWeight: '600' },
+
+  syncButton: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 8,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, backgroundColor: Colors.primary,
+  },
+  syncButtonDisabled: { opacity: 0.6 },
+  syncButtonText: { fontSize: 13, color: '#FFF', fontWeight: '600' },
+  syncResultBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#E8F5E9', paddingHorizontal: 12, paddingVertical: 8,
+    borderRadius: 8, marginBottom: 8,
+  },
+  syncResultText: { fontSize: 13, color: Colors.success },
+  storedDataInfo: { fontSize: 12, color: Colors.textSecondary, marginBottom: 8 },
 
   chartsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 24 },
 
