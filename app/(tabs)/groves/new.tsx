@@ -18,6 +18,8 @@ export default function NewGroveScreen() {
   const [notes, setNotes] = useState('');
   const [altitude, setAltitude] = useState('');
   const [area, setArea] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
   const [soilType, setSoilType] = useState('');
   const [saving, setSaving] = useState(false);
   const { addGrove } = useGroveStore();
@@ -41,6 +43,8 @@ export default function NewGroveScreen() {
         setSaving(false);
         return;
       }
+      const lat = latitude ? parseFloat(latitude) : undefined;
+      const lng = longitude ? parseFloat(longitude) : undefined;
       await addGrove({
         organization_id: orgId,
         name: name.trim(),
@@ -48,6 +52,7 @@ export default function NewGroveScreen() {
         altitude_m: altitude ? parseFloat(altitude) : undefined,
         area_m2: area ? parseFloat(area) * 10000 : undefined,
         soil_type: soilType || undefined,
+        centroid: lat && lng ? { type: 'Point', coordinates: [lng, lat] } : undefined,
       });
       router.back();
     } catch (e: any) {
@@ -86,6 +91,24 @@ export default function NewGroveScreen() {
         placeholder="npr. 1.5"
         keyboardType="numeric"
       />
+
+      <Text style={styles.label}>Lokacija (GPS koordinate)</Text>
+      <View style={styles.chipRow}>
+        <TextInput
+          style={[styles.input, { flex: 1 }]}
+          value={latitude}
+          onChangeText={setLatitude}
+          placeholder="Širina (npr. 45.123)"
+          keyboardType="numeric"
+        />
+        <TextInput
+          style={[styles.input, { flex: 1 }]}
+          value={longitude}
+          onChangeText={setLongitude}
+          placeholder="Dužina (npr. 13.845)"
+          keyboardType="numeric"
+        />
+      </View>
 
       <Text style={styles.label}>Tip tla</Text>
       <View style={styles.chipRow}>
